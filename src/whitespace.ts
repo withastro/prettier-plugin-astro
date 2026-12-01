@@ -342,7 +342,9 @@ function isFree(boundary: Boundary): boolean {
 	const tag = container.type === 'JSXElement' ? tagNameOf(container) : null;
 	if (loneChild && tag !== null && isComponentName(tag)) return true;
 	// These lay children out themselves, but under `strict` the author still owns every run.
-	if (context.sensitivity !== 'strict' && breaksChildren(container)) return true;
+	// Captions break their content onto a new line, but their internal spaces still render.
+	if (context.sensitivity !== 'strict' && tag !== 'caption' && breaksChildren(container))
+		return true;
 
 	if (mode === 'html') {
 		if (loneChild) return true;
