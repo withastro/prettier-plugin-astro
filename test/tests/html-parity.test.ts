@@ -293,6 +293,24 @@ it('preserves whitespace that prevents :empty from matching comment-only content
 	expect(await formatAstro(input, { astroCompressHTML: 'html' })).toBe(`${input}\n`);
 });
 
+it('preserves spaces inside table captions in every compression mode', async () => {
+	for (const content of [
+		'Compare {a} or {b}.',
+		'Read <em>more</em> about {topic} now.',
+		'{first} {last}',
+		'Compare{a}or{b}.',
+	]) {
+		const input = `<table><caption>${content}</caption></table>`;
+		const expected = `<table>\n  <caption>\n    ${content}\n  </caption>\n</table>\n`;
+
+		for (const astroCompressHTML of ['jsx', 'html', 'none'] as const) {
+			const output = await formatAstro(input, { astroCompressHTML });
+			expect(output).toBe(expected);
+			expect(await formatAstro(output, { astroCompressHTML })).toBe(output);
+		}
+	}
+});
+
 it('matches HTML ignore sensitivity', async () => {
 	await expectHtmlParity('<p><span>a</span>\n<span>b</span></p>', {
 		htmlWhitespaceSensitivity: 'ignore',
