@@ -18,6 +18,7 @@ import { rawTextElements, voidElements } from './elements';
 import { printClassNames } from './printer/utils';
 import {
 	blankContentIsFree,
+	isWhitespaceOnly,
 	normalizeWhitespace,
 	opensRawSubtree,
 	type Settings,
@@ -209,7 +210,7 @@ function pairUp(node: AstroNode, tag: string): void {
 // Requiring the newline keeps the lone space `resolveBlankContainers` leaves behind, which is content.
 function printsNothing(child: AstroNode): boolean {
 	const raw = String(child.raw ?? '');
-	return child.type === 'JSXText' && raw.trim() === '' && /[\n\r]/.test(raw);
+	return isWhitespaceOnly(child) && /[\n\r]/.test(raw);
 }
 
 function normalizeTagPairs(body: AstroNode[], source: string): void {
@@ -255,10 +256,7 @@ function resolveBlankContainers(template: AstroNode, settings: Settings): void {
 		if (node.type === 'JSXElement' && opensRawSubtree(node)) return;
 		const children = node.children as AstroNode[];
 		if (children.length === 0) return;
-		const blank = children.every(
-			(child) => child.type === 'JSXText' && String(child.raw ?? '').trim() === '',
-		);
-		if (!blank) return;
+		if (!children.every(isWhitespaceOnly)) return;
 
 		const free = blankContentIsFree(node, node.astroRoot === true, settings);
 		children.length = 0;

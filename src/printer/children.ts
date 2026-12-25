@@ -1,7 +1,13 @@
 import type { AstPath, Doc, ParserOptions } from 'prettier';
 import { doc } from 'prettier';
 import type { AstroNode } from '../ast';
-import { forcesBreak, opensRawSubtree, type Separator, separatorFor } from '../whitespace';
+import {
+	forcesBreak,
+	isWhitespaceOnly,
+	opensRawSubtree,
+	type Separator,
+	separatorFor,
+} from '../whitespace';
 
 const { fill, group, hardline, indent, line, softline } = doc.builders;
 
@@ -62,7 +68,7 @@ function collect(children: AstroNode[]): { items: Item[]; runs: string[] } {
 			continue;
 		}
 		const raw = String(child.raw ?? '');
-		if (raw.trim() === '') {
+		if (isWhitespaceOnly(child)) {
 			pending += raw;
 			continue;
 		}

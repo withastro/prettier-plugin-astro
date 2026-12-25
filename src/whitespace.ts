@@ -30,7 +30,9 @@ const hasNewline = (run: string) => /[\n\r]/.test(run);
 const isText = (node: AstroNode | null) => node?.type === 'JSXText';
 const isComment = (node: AstroNode | null) => node?.type === 'AstroComment';
 const rawTextOf = (node: AstroNode) => (node.raw as string | undefined) ?? '';
-const isWhitespaceOnly = (node: AstroNode) => isText(node) && rawTextOf(node).trim().length === 0;
+// Only ASCII whitespace collapses in HTML. A non-breaking space is text, even on its own.
+export const isWhitespaceOnly = (node: AstroNode) =>
+	isText(node) && !/[^\t\n\f\r ]/.test(rawTextOf(node));
 
 export function opensRawSubtree(node: AstroNode): boolean {
 	if (node.type !== 'JSXElement') return false;

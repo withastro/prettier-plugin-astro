@@ -325,3 +325,20 @@ it('matches case-insensitive HTML attribute names', async () => {
 	await expectHtmlParity('<div STYLE="color:red;background:blue"></div>');
 	await expectHtmlParity('<img SRCSET="a.png 1x,b.png 2x">');
 });
+
+for (const astroCompressHTML of ['jsx', 'html', 'none'] as const) {
+	it(`preserves non-breaking spaces between expressions and as slot content in ${astroCompressHTML} mode`, async () => {
+		for (const [tag, content] of [
+			['p', '{amount}\u202F{unit}'],
+			['p', '<em>5</em>\u00A0<span>kg</span>'],
+			['Label', '\u00A0'],
+			['slot', '\u00A0'],
+		] as const) {
+			const input = `<${tag}>${content}</${tag}>`;
+			const options = { astroCompressHTML };
+			const output = await formatAstro(input, options);
+			expect(output).toContain(content);
+			expect(await formatAstro(output, options)).toBe(output);
+		}
+	});
+}
